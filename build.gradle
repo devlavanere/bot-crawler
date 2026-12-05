@@ -1,0 +1,56 @@
+plugins {
+    id 'groovy'
+    id 'application'
+}
+
+group = 'br.com.botcrawler'
+version = '1.0.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Alinha todas as bibliotecas Groovy para 3.0.21 (evita conflito com Groovy 2.x do http-builder-ng)
+    implementation platform('org.codehaus.groovy:groovy-bom:3.0.21')
+    implementation 'org.codehaus.groovy:groovy'
+    implementation 'org.codehaus.groovy:groovy-json'
+    implementation 'org.codehaus.groovy:groovy-xml'
+
+    implementation('io.github.http-builder-ng:http-builder-ng-apache:1.0.4') {
+        exclude group: 'org.codehaus.groovy'
+    }
+    implementation 'org.jsoup:jsoup:1.17.2'
+    implementation 'com.sun.mail:javax.mail:1.6.2'
+
+    testImplementation platform('org.spockframework:spock-bom:2.3-groovy-3.0')
+    testImplementation 'org.spockframework:spock-core'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+    testRuntimeOnly 'net.bytebuddy:byte-buddy:1.14.18'
+    testRuntimeOnly 'org.objenesis:objenesis:3.4'
+
+    runtimeOnly 'org.slf4j:slf4j-nop:1.7.36'
+}
+
+application {
+    mainClass = 'br.com.botcrawler.Main'
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+        exceptionFormat = 'full'
+    }
+}
+
+tasks.named('run', JavaExec) {
+    standardInput = System.in
+}
